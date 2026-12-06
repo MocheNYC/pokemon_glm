@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>宝可梦：翠绿之约</title>
+<style>
+  html,body{margin:0;padding:0;background:linear-gradient(160deg,#101830,#1a3048);height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;font-family:system-ui,sans-serif;}
+  canvas{image-rendering:pixelated;box-shadow:0 0 50px rgba(0,0,0,.7);border-radius:10px;max-width:96vw;height:auto;}
+  #tip{color:#7a8ab8;margin-top:12px;font-size:13px;letter-spacing:1px;}
+</style>
+</head>
+<body>
+<canvas id="cv" width="800" height="600"></canvas>
+<div id="tip">WASD/方向键 移动 · J/E 交互 · 空格推进对话 · 鼠标点菜单</div>
+<!-- 数据层：普通脚本，声明 window.GAME_DATA -->
+<script src="js/data.js"></script>
+<script src="js/items.js"></script>
+<script src="js/maps.js"></script>
+<!-- 引擎层：ES Module -->
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "pokemon-emerald-journey",
+  "version": "2.0.0",
+  "description": "宝可梦：翠绿之约 — 数据驱动重制的宝可梦游戏（60只图鉴/8地图/道馆/四天王/冠军）",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/regression.mjs && node tests/stress.mjs",
+    "test:regression": "node tests/regression.mjs",
+    "test:stress": "node tests/stress.mjs"
+  },
+  "license": "MIT"
+}
