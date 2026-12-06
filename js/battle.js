@@ -28,15 +28,24 @@ function bthen(fn) { rt.battle.afterQueue.push(fn); }
 export function advanceBattle() {
   const b = rt.battle;
   if (!b) return;
-  b.queue.shift();
-  if (!b.queue.length && b.afterQueue.length) { const f = b.afterQueue.shift(); f(); }
+  // 先播消息
+  if (b.queue.length) { b.queue.shift(); }
+  else if (b.afterQueue.length) {
+    // 消息空则执行回调；回调抛错不中断链条
+    const f = b.afterQueue.shift();
+    try { f(); } catch (e) { console.error('[battle cb error]', e); }
+  }
+  // 收尾标志挂起且队列/回调都清空 → 立即收尾
+  if (b.endPending && !b.queue.length && !b.afterQueue.length) { finishBattle(); return; }
+  // 全空但 phase 卡在非交互态 → 回主菜单（自愈）
+  if (!b.queue.length && !b.afterQueue.length && !['main', 'moves', 'bag', 'party', 'forced-switch', 'over'].includes(b.phase)) {
+    b.phase = 'main';
+  }
 }
 export function tapAdvance() {
   const b = rt.battle;
   if (!b) return;
-  if (b.queue.length) { advanceBattle(); return; }
-  // queue 空而 afterQueue 有货：直接推进回调链（防消息/回调交错时卡住）
-  if (b.afterQueue.length) advanceBattle();
+  advanceBattle();
 }
 
 // hooks: {playCry, sfx, onHallOfFame}
@@ -254,9 +263,14 @@ export function endBattle(result) {
   else if (result === 'lose') { bpush('慌忙逃回了宝可梦中心……'); bthen(finishBattle); }
   else if (result === 'run') { bpush('成功逃走了！'); bthen(finishBattle); }
   else if (result === 'caught') { bthen(finishBattle); }
+  // 保险：若队列与回调全空（链条意外断裂），直接收尾
+  if (!b.queue.length && !b.afterQueue.length) finishBattle();
 }
 function finishBattle() {
+  if (!rt.battle || rt.battle._finishing) return; // 防重入
+  rt.battle._finishing = true;
   const b = rt.battle;
+  b.endPending = false;
   const res = b.result, trainerNpc = b.trainerNpc;
   hooks.fadeTransition(() => {
     rt.battle = null; G.scene = 'world';
@@ -291,12 +305,13 @@ export function tryCatch(ballName) {
     if (ok) { bpush('摇了 3 次……'); bthen(catchSuccess); }
     else bthen(enemyFreeHit);
     function catchSuccess() {
+  console.log('[catchSuccess] called');
       bpush(`收服了 ${foe.sp}！`);
       hooks.playCry(foe.id); hooks.sfx(1200, 0.3, 'triangle');
       bthen(() => {
         if (G.party.length < 6) { G.party.push(foe); bpush(`${foe.sp} 加入了队伍！`); }
         else { G.box.push(foe); bpush(`队伍已满，${foe.sp} 被传送至存储箱。`); }
-        bthen(() => endBattle('caught'));
+        console.log('[catchSuccess] queueing endBattle'); bthen(() => { console.log('[endBattle trigger] firing'); endBattle('caught'); });
       });
     }
     function enemyFreeHit() {
