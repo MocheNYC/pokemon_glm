@@ -1,6 +1,6 @@
 ﻿// ==================== 渲染层 ====================
 import { G, rt, TILE, VIEW_W, VIEW_H, clamp, closeMenu, data, activeMon } from './core.js';
-import { getUI, TYPE_COLOR } from './battle.js';
+import { getUI, TYPE_COLOR, tapAdvance } from './battle.js';
 
 export const sprites = {};
 export function loadSprites(onReady) {
@@ -170,7 +170,12 @@ export function drawBattle() {
   ctx.strokeStyle = '#4056a0'; ctx.strokeRect(0.5, 340.5, VIEW_W - 1, VIEW_H - 341);
   const msg = b.queue[0];
   ctx.fillStyle = '#fff'; ctx.font = '18px sans-serif'; ctx.textAlign = 'left';
-  if (msg !== undefined) { wrapText(msg, 30, 380, 520, 26); ctx.fillStyle = '#ffd94a'; ctx.fillText('▼ 点击/空格 继续', 300, 336); }
+  if (msg !== undefined) {
+    wrapText(msg, 30, 380, 520, 26);
+    // 消息框整体可点击推进（优先级最高，放在热点列表尾部，mousedown 从尾部匹配）
+    hotspots.list.push({ x: 0, y: 340, w: VIEW_W, h: VIEW_H - 340, on: () => tapAdvance() });
+    ctx.fillStyle = '#ffd94a'; ctx.fillText('▼ 点击任意处/空格 继续', 300, 336);
+  }
   if (!b.queue.length && b.phase === 'main') {
     ['战斗', '宝可梦', '背包', '逃跑'].forEach((o, i) => {
       const x = 470 + (i % 2) * 160, y = 366 + Math.floor(i / 2) * 64;
